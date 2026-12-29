@@ -94,11 +94,12 @@ textarea{display:block;width:100%;height:42vh;border:1.5px solid #cfc7bf;border-
   <p class="alerte" id="alerte" hidden><span>Pas de réseau&nbsp;: la liste n’est peut-être pas à jour.</span> <button type="button" class="btn doux" id="reessayer">Réessayer</button></p>
   <div id="menu"></div>
   <section>
-    <h2>Autre chose</h2>
+    <h2>Autre chose <small>Des idées, si tu veux</small></h2>
+    <ul id="idees"></ul>
     <ul id="plus"></ul>
-    <label for="plus-nom">Tu amènes autre chose&nbsp;? Écris-le ici.</label>
+    <label for="plus-nom">Autre chose à manger ou à boire&nbsp;? Écris-le ici.</label>
     <form id="plus-form">
-      <input id="plus-nom" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Un fromage, un jeu, des bougies">
+      <input id="plus-nom" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Des verrines, une bouteille">
       <button type="submit" class="btn">J’amène</button>
     </form>
   </section>
@@ -125,6 +126,8 @@ textarea{display:block;width:100%;height:42vh;border:1.5px solid #cfc7bf;border-
 const RELAIS = 'https://script.google.com/macros/s/AKfycbwXhRH4zbZI2Lnk2tS9wcYrf8ymw6JvosqrlZPePFEK_QXClzi715-OVFvgxpNkRbZ4PQ/exec';
 const ESSAI = location.hash === '#essai';
 const LISTE = ESSAI ? 'essai' : 'pierrade-2026';
+/* À changer à chaque modification de la page : les pages déjà ouvertes se rechargent alors toutes seules. */
+const VERSION = '5';
 
 const GENS = [
   ['anthony-amelie', 'Anthony et Amélie'],
@@ -156,18 +159,33 @@ const MENU = [
     ['sauces', 'Sauces et cornichons', '3 sauces : poivre, béarnaise, ail et fines herbes. 1 bocal de cornichons.'],
     ['pain', 'Pain', '3 baguettes.']
   ]],
-  ['Dessert', [
+  ['Fromage et dessert', [
+    ['fromage', 'Plateau de fromages', '3 ou 4 fromages, dont un comté.'],
     ['dessert', 'Le dessert', 'Un gâteau pour 9 : fondant au chocolat ou tarte au citron.'],
     ['fruits', 'Fruits', '1 ananas et 10 clémentines.']
   ]],
   ['Boissons', [
     ['bulles', 'Champagne pour l’apéro', '2 bouteilles.'],
-    ['blanc', 'Vin blanc pour les huîtres', '1 bouteille : Mâcon blanc ou Muscadet.'],
-    ['rouge', 'Vin rouge', '3 bouteilles : Beaujolais ou Côtes-du-Rhône.'],
-    ['minuit', 'Champagne pour minuit', '1 bouteille.'],
+    ['minuit', 'Champagne pour minuit', '2 bouteilles.'],
+    ['blanc', 'Vin blanc pour les huîtres', '2 bouteilles : Mâcon blanc ou Chablis.'],
+    ['rouge', 'Vin rouge', '2 bouteilles : Beaujolais ou Côtes-du-Rhône.'],
+    ['rouge-2', 'Vin rouge, 2 de plus', '2 autres bouteilles.'],
     ['sans-alcool', 'Pétillant sans alcool', '2 bouteilles de jus de pomme pétillant.'],
     ['jus', 'Jus et eaux', '2 jus de fruits, 2 eaux pétillantes et 2 eaux plates.']
   ]]
+];
+
+/* Les idées en plus : personne n'est obligé, elles ne comptent pas dans « encore à prendre ». Identifiants en « idee-… ». */
+const IDEES = [
+  ['idee-foie-gras', 'Foie gras', 'Avec du pain grillé.'],
+  ['idee-saumon', 'Saumon fumé', 'Avec des blinis et du citron.'],
+  ['idee-crevettes', 'Crevettes ou bulots', 'Avec de la mayonnaise.'],
+  ['idee-verrines', 'Verrines ou petits fours', ''],
+  ['idee-chocolats', 'Chocolats et papillotes', ''],
+  ['idee-bieres', 'Bières', '1 pack de 12.'],
+  ['idee-cocktail', 'Cocktail pour l’apéro', 'Punch ou soupe de champagne.'],
+  ['idee-digestif', 'Digestif', '1 bouteille : rhum arrangé ou génépi.'],
+  ['idee-whisky', 'Whisky ou pastis', '1 bouteille.']
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -233,6 +251,20 @@ function planifier() {
   minuteur = setTimeout(async () => { await lire(); planifier(); }, delai);
 }
 
+/* ---------- la page se met à jour toute seule ---------- */
+async function verifierVersion() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch('./?x=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = /const VERSION = '([0-9a-z.]{1,12})'/.exec(await r.text());
+    if (!m || m[1] === VERSION) return;
+    if (new URLSearchParams(location.search).get('v') === m[1]) return;      /* déjà essayé : pas de boucle */
+    if ($('qui').hasAttribute('open') || $('texte').hasAttribute('open') || $('plus-nom').value.trim() || enCours.size) return;   /* pas pendant qu'il fait quelque chose */
+    location.replace(location.pathname + '?v=' + m[1] + location.hash);
+  } catch (e) { /* pas de réseau : on réessaiera */ }
+}
+
 /* ---------- les gestes ---------- */
 async function choisir(id, oui) {
   if (!qui) { enAttente = () => choisir(id, oui); ouvrirQui(); return; }
@@ -286,12 +318,13 @@ function ouvrirQui() {
 function texteListe() {
   const par = new Map(GENS.map((g) => [g[0], []]));
   const libres = [];
-  const ranger = (id, nom) => {
+  const ranger = (id, nom, idee) => {
     const p = preneurs(id);
-    if (!p.length) { libres.push(nom); return; }
+    if (!p.length) { if (!idee) libres.push(nom); return; }
     for (const q of p) { if (!par.has(q)) par.set(q, []); par.get(q).push(nom); }
   };
   for (const [, choses] of MENU) for (const [id, nom] of choses) ranger(id, nom);
+  for (const [id, nom] of IDEES) ranger(id, nom, true);
   for (const p of etat.plus) ranger(p.id, p.nom);
   const L = ['Pierrade, qui amène quoi'];
   for (const [q, l] of par) if (l.length) L.push('', nomDe(q), ...l.map((n) => '- ' + n));
@@ -345,7 +378,7 @@ function peindreLigne(id) {
   if (!etat) { l.zone.append(el('span', 'nom', '…')); return; }
   if (!p.length || aMoi) {
     if (aMoi) l.zone.append(el('span', 'nom moi', nomDe(qui)));
-    const b = el('button', aMoi ? 'btn doux' : 'btn', aMoi ? 'Annuler' : 'Je prends');
+    const b = el('button', aMoi || id.startsWith('idee-') ? 'btn doux' : 'btn', aMoi ? 'Annuler' : 'Je prends');
     b.type = 'button';
     b.dataset.id = id;
     b.dataset.oui = aMoi ? '0' : '1';
@@ -398,6 +431,7 @@ for (const [titre, choses] of MENU) {
   $('menu').append(sec);
   sections.push({ ids: choses.map((c) => c[0]), compte: compte });
 }
+for (const [id, nom, detail] of IDEES) $('idees').append(ligne(id, nom, detail).li);
 $('badge').hidden = !ESSAI;
 
 document.addEventListener('click', (e) => {
@@ -428,11 +462,13 @@ $('plus-form').addEventListener('submit', (e) => {
   if (!etat) { dire('La liste n’est pas encore arrivée.'); return; }
   ajouter(nom);
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(minuteur); else lire().then(planifier); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(minuteur); else { lire().then(planifier); verifierVersion(); } });
 addEventListener('hashchange', () => location.reload());
 
 peindre();
 lire().then(planifier);
+verifierVersion();
+setInterval(verifierVersion, 120000);
 }
 </script>
 </body>
