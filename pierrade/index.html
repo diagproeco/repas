@@ -82,7 +82,7 @@ textarea{display:block;width:100%;height:42vh;border:1.5px solid #cfc7bf;border-
 <body>
 <header class="nappe">
   <div class="etiquette cadre">
-    <h1>Pierrade&nbsp;: qui amène quoi <small id="essai" hidden>Liste d’essai</small></h1>
+    <h1>Pierrade&nbsp;: qui amène quoi <small id="badge" hidden>Liste d’essai</small></h1>
     <p class="sous">7 adultes et 2 petits. Touche ce que tu amènes&nbsp;: une chose prise ne peut plus être prise par un autre.</p>
     <p class="reste"><b id="reste">…</b> <span id="reste-mot">choses encore à prendre</span></p>
     <div class="barre" aria-hidden="true"><i id="barre"></i></div>
@@ -161,7 +161,7 @@ const MENU = [
     ['fruits', 'Fruits', '1 ananas et 10 clémentines.']
   ]],
   ['Boissons', [
-    ['bulles', 'Bulles pour l’apéro', '1 bouteille : Cerdon ou crémant.'],
+    ['bulles', 'Champagne pour l’apéro', '1 bouteille.'],
     ['blanc', 'Vin blanc pour les huîtres', '1 bouteille : Mâcon blanc ou Muscadet.'],
     ['rouge', 'Vin rouge', '2 bouteilles : Beaujolais ou Côtes-du-Rhône.'],
     ['sans-alcool', 'Pétillant sans alcool', '2 bouteilles de jus de pomme pétillant.'],
@@ -397,7 +397,7 @@ for (const [titre, choses] of MENU) {
   $('menu').append(sec);
   sections.push({ ids: choses.map((c) => c[0]), compte: compte });
 }
-$('essai').hidden = !ESSAI;
+$('badge').hidden = !ESSAI;
 
 document.addEventListener('click', (e) => {
   dernierGeste = Date.now();
