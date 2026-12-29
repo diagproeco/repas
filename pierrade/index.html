@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pierrade, qui amène quoi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#c2261d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pierrade : qui amène quoi">
+<meta property="og:description" content="Touche ton prénom, puis ce que tu amènes. Une chose prise ne peut plus être prise par un autre.">
+<meta property="og:image" content="https://diagproeco.github.io/repas/pierrade/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%23fff'/%3E%3Cpath d='M0 0h2v4H0z' fill='%23c2261d' opacity='.5'/%3E%3Cpath d='M0 0h4v2H0z' fill='%23c2261d' opacity='.5'/%3E%3C/svg%3E">
+<link rel="preload" href="caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Caprasimo;src:url(caprasimo-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--rouge:#c2261d;--encre:#1f1a17;--gris:#6b625c;--trait:#e9e3dc;--pale:#f4f0eb;--moutarde:#f6c733}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--encre);font:17px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+[hidden]{display:none!important}
+.cadre{max-width:640px;margin-inline:auto}
+
+/* La nappe à carreaux */
+.nappe{background-color:#fff;background-image:linear-gradient(90deg,rgba(194,38,29,.5) 50%,transparent 0),linear-gradient(rgba(194,38,29,.5) 50%,transparent 0);background-size:32px 32px}
+header.nappe{padding:24px 16px 28px}
+footer.nappe{height:48px;margin-top:40px}
+.etiquette{background:#fff;border-radius:18px;padding:20px 20px 16px;box-shadow:0 3px 0 rgba(31,26,23,.14)}
+h1{font:400 clamp(30px,8.6vw,44px)/1.05 Caprasimo,Georgia,serif;margin:0 0 8px}
+h1 small{display:inline-block;font:700 13px/1 Figtree,sans-serif;background:var(--moutarde);padding:5px 8px;border-radius:8px;vertical-align:middle}
+.sous{margin:0;color:var(--gris);font-size:16px}
+.reste{margin:16px 0 8px;display:flex;align-items:baseline;gap:10px;font-weight:600}
+.reste b{font:400 46px/1 Caprasimo,Georgia,serif;color:var(--rouge)}
+.barre{height:10px;border-radius:5px;background:var(--pale);overflow:hidden}
+.barre i{display:block;height:100%;width:0;background:var(--rouge);border-radius:5px;transition:width .3s}
+.moi{margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+
+/* La liste */
+main{padding:0 16px}
+h2{font:400 24px/1.1 Caprasimo,Georgia,serif;margin:30px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2 small{font:600 14px/1.2 Figtree,sans-serif;color:var(--gris);text-align:right}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 0;border-top:1px solid var(--trait)}
+.txt{flex:1 1 190px}
+.txt b{display:block;font-weight:700;overflow-wrap:anywhere}
+.txt span{display:block;color:var(--gris);font-size:15px;line-height:1.35}
+li.pris .txt b{font-weight:600;color:var(--gris)}
+.etat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:0 0 auto;max-width:100%}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--rouge);color:#fff;font-weight:700}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.doux{background:#fff;color:var(--encre);box-shadow:inset 0 0 0 1.5px #cfc7bf}
+.nom{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:16px;background:var(--pale);color:#4a423d;font-weight:600;font-size:15px}
+.nom.moi{background:var(--moutarde);color:var(--encre)}
+.alerte{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--moutarde);font-weight:600;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+
+/* Autre chose, et le bas de page */
+label{display:block;margin:4px 0 8px;color:var(--gris);font-size:15px}
+form{display:flex;gap:8px}
+input{flex:1;height:48px;border:1.5px solid #cfc7bf;border-radius:14px;padding:0 14px;font-size:17px;background:#fff}
+.pied{margin:28px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--gris);font-size:15px}
+
+/* Les fenêtres du bas */
+dialog{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:640px;max-height:88vh;overflow:auto;border:0;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));background:#fff;color:var(--encre);box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(31,26,23,.5)}
+dialog h2{margin-top:0}
+.choix{display:grid;gap:8px;margin:12px 0}
+.choix .btn{min-height:52px;text-align:left;border-radius:14px}
+.choix .btn[aria-pressed=true]{background:var(--moutarde);box-shadow:none}
+textarea{display:block;width:100%;height:42vh;border:1.5px solid #cfc7bf;border-radius:14px;padding:12px;font-size:16px;margin:12px 0}
+#mot{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--encre);color:#fff;padding:12px 16px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#mot.vu{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nappe">
+  <div class="etiquette cadre">
+    <h1>Pierrade&nbsp;: qui amène quoi <small id="essai" hidden>Liste d’essai</small></h1>
+    <p class="sous">7 adultes et 2 petits. Touche ce que tu amènes&nbsp;: une chose prise ne peut plus être prise par un autre.</p>
+    <p class="reste"><b id="reste">…</b> <span id="reste-mot">choses encore à prendre</span></p>
+    <div class="barre" aria-hidden="true"><i id="barre"></i></div>
+    <p class="moi"><span id="moi-txt">Tu es qui&nbsp;?</span> <button type="button" class="btn doux" id="moi-btn">Choisir mon prénom</button></p>
+  </div>
+</header>
+
+<main class="cadre">
+  <p class="alerte" id="alerte" hidden><span>Pas de réseau&nbsp;: la liste n’est peut-être pas à jour.</span> <button type="button" class="btn doux" id="reessayer">Réessayer</button></p>
+  <div id="menu"></div>
+  <section>
+    <h2>Autre chose</h2>
+    <ul id="plus"></ul>
+    <label for="plus-nom">Tu amènes autre chose&nbsp;? Écris-le ici.</label>
+    <form id="plus-form">
+      <input id="plus-nom" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Un fromage, un jeu, des bougies">
+      <button type="submit" class="btn">J’amène</button>
+    </form>
+  </section>
+  <p class="pied"><button type="button" class="btn doux" id="copier">Copier la liste</button> <span id="heure"></span></p>
+</main>
+<footer class="nappe"></footer>
+
+<dialog id="qui" aria-labelledby="qui-titre">
+  <h2 id="qui-titre">Tu es qui&nbsp;?</h2>
+  <div class="choix" id="qui-choix"></div>
+  <button type="button" class="btn doux" id="qui-fermer">Fermer</button>
+</dialog>
+<dialog id="texte" aria-labelledby="texte-titre">
+  <h2 id="texte-titre">La liste</h2>
+  <p class="sous">Appuie longtemps sur le texte pour le copier.</p>
+  <textarea id="texte-zone" readonly></textarea>
+  <button type="button" class="btn doux" id="texte-fermer">Fermer</button>
+</dialog>
+<div id="mot" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* La mémoire commune : un petit script Google qui garde seulement « qui a pris quoi ». */
+const RELAIS = 'https://script.google.com/macros/s/AKfycbwXhRH4zbZI2Lnk2tS9wcYrf8ymw6JvosqrlZPePFEK_QXClzi715-OVFvgxpNkRbZ4PQ/exec';
+const ESSAI = location.hash === '#essai';
+const LISTE = ESSAI ? 'essai' : 'pierrade-2026';
+
+const GENS = [
+  ['anthony-amelie', 'Anthony et Amélie'],
+  ['marilyne-geoffrey', 'Marilyne et Geoffrey'],
+  ['elie', 'Elie'],
+  ['benjamin', 'Benjamin'],
+  ['rul', 'Rul']
+];
+
+/* [identifiant, nom, détail]. Ne jamais changer un identifiant : les choix déjà faits y sont rattachés. */
+const MENU = [
+  ['Apéro', [
+    ['toasts', 'Toasts aux rillettes', ''],
+    ['feuilletes', 'Feuilletés', ''],
+    ['croquer', 'Légumes à croquer et leur sauce', 'Carottes, concombre, tomates cerises, radis. Sauce au fromage blanc et à la ciboulette.'],
+    ['chips', 'Chips et olives', '2 paquets de chips et 1 bol d’olives.']
+  ]],
+  ['Entrée et huîtres', [
+    ['entree', 'L’entrée', ''],
+    ['huitres-1', '1re douzaine d’huîtres', '24 huîtres en tout.'],
+    ['huitres-2', '2e douzaine d’huîtres', ''],
+    ['citrons', 'Pour aller avec les huîtres', '2 citrons, vinaigre à l’échalote, pain de seigle et beurre.']
+  ]],
+  ['Plat', [
+    ['pierrade', 'La pierrade', ''],
+    ['dauphines', 'Les pommes dauphines', ''],
+    ['griller', 'Légumes à griller sur la pierre', '500 g de champignons, 2 courgettes, 2 poivrons et 2 oignons, déjà coupés.'],
+    ['salade', 'Salade verte', '2 salades et la vinaigrette.'],
+    ['sauces', 'Sauces et cornichons', '3 sauces : poivre, béarnaise, ail et fines herbes. 1 bocal de cornichons.'],
+    ['pain', 'Pain', '3 baguettes.']
+  ]],
+  ['Dessert', [
+    ['dessert', 'Le dessert', 'Un gâteau pour 9 : fondant au chocolat ou tarte au citron.'],
+    ['fruits', 'Fruits', '1 ananas et 10 clémentines.']
+  ]],
+  ['Boissons', [
+    ['bulles', 'Bulles pour l’apéro', '1 bouteille : Cerdon ou crémant.'],
+    ['blanc', 'Vin blanc pour les huîtres', '1 bouteille : Mâcon blanc ou Muscadet.'],
+    ['rouge', 'Vin rouge', '2 bouteilles : Beaujolais ou Côtes-du-Rhône.'],
+    ['sans-alcool', 'Pétillant sans alcool', '2 bouteilles de jus de pomme pétillant.'],
+    ['jus', 'Jus et eaux', '2 jus de fruits, 2 eaux pétillantes et 2 eaux plates.']
+  ]]
+];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const nomDe = (id) => { const g = GENS.find((x) => x[0] === id); return g ? g[1] : String(id); };
+const garde = {
+  lire() { try { return localStorage.getItem('pierrade-qui'); } catch (e) { return null; } },
+  ecrire(v) { try { localStorage.setItem('pierrade-qui', v); } catch (e) { /* stockage refusé : on redemandera */ } }
+};
+
+let qui = garde.lire();
+if (!GENS.some((g) => g[0] === qui)) qui = null;
+let etat = null;          // { v, pris: { identifiant: [qui] }, plus: [{ id, nom }] }, null tant que rien n'est arrivé
+let panne = false;
+let heure = null;
+let enAttente = null;     // ce qu'il voulait faire avant qu'on lui demande son prénom
+let dernierGeste = Date.now();
+let minuteur = 0;
+let motMinuteur = 0;
+const enCours = new Set();
+const lignes = new Map();
+const sections = [];
+
+const preneurs = (id) => (etat && Object.prototype.hasOwnProperty.call(etat.pris, id) && Array.isArray(etat.pris[id])) ? etat.pris[id] : [];
+
+function dire(txt) {
+  const m = $('mot');
+  m.textContent = txt;
+  m.classList.add('vu');
+  clearTimeout(motMinuteur);
+  motMinuteur = setTimeout(() => m.classList.remove('vu'), 4000);
+}
+
+/* ---------- le lien avec la mémoire commune ---------- */
+async function appel(o) {
+  const coupe = new AbortController();
+  const t = setTimeout(() => coupe.abort(), 15000);
+  try {
+    const r = await fetch(RELAIS, { method: 'POST', body: JSON.stringify(Object.assign({ liste: LISTE }, o)), signal: coupe.signal });
+    const j = await r.json();
+    const e = j && j.etat;
+    if (e && typeof e.v === 'number' && e.pris && typeof e.pris === 'object' && Array.isArray(e.plus) && (!etat || e.v >= etat.v)) etat = e;
+    panne = false;
+    heure = new Date();
+    return j || {};
+  } catch (err) {
+    panne = true;
+    throw err;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function lire() {
+  try { await appel({ op: 'lire' }); } catch (e) { /* l'alerte s'affiche */ }
+  peindre();
+}
+
+function planifier() {
+  clearTimeout(minuteur);
+  if (document.hidden) return;
+  const delai = Date.now() - dernierGeste < 180000 ? 8000 : 30000;
+  minuteur = setTimeout(async () => { await lire(); planifier(); }, delai);
+}
+
+/* ---------- les gestes ---------- */
+async function choisir(id, oui) {
+  if (!qui) { enAttente = () => choisir(id, oui); ouvrirQui(); return; }
+  if (enCours.has(id) || !etat) return;
+  enCours.add(id);
+  peindre();
+  try {
+    const j = await appel({ op: 'choisir', chose: id, qui: qui, oui: oui, seul: true });
+    if (!j.ok) dire(j.err === 'pris' ? 'Trop tard, c’est déjà pris par ' + preneurs(id).map(nomDe).join(' et ') + '.' : 'Ça n’a pas marché, réessaie.');
+  } catch (e) {
+    dire('Pas de réseau, réessaie.');
+  } finally {
+    enCours.delete(id);
+    peindre();
+  }
+}
+
+async function ajouter(nom) {
+  if (!qui) { enAttente = () => ajouter(nom); ouvrirQui(); return; }
+  const id = 'p-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => 'abcdefghijklmnopqrstuvwxyz0123456789'[n % 36]).join('');
+  const bouton = $('plus-form').querySelector('button');
+  bouton.disabled = true;
+  try {
+    const j = await appel({ op: 'ajouter', id: id, nom: nom, qui: qui });
+    if (j.ok) $('plus-nom').value = '';
+    else dire(j.err === 'plein' ? 'La liste est pleine.' : 'Ça n’a pas marché, réessaie.');
+  } catch (e) {
+    dire('Pas de réseau, réessaie.');
+  } finally {
+    bouton.disabled = false;
+    peindre();
+  }
+}
+
+function ouvrir(d) { if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+function fermer(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+
+function ouvrirQui() {
+  const zone = $('qui-choix');
+  zone.textContent = '';
+  for (const [id, nom] of GENS) {
+    const b = el('button', 'btn doux', nom);
+    b.type = 'button';
+    b.dataset.qui = id;
+    b.setAttribute('aria-pressed', String(id === qui));
+    zone.append(b);
+  }
+  ouvrir($('qui'));
+}
+
+function texteListe() {
+  const par = new Map(GENS.map((g) => [g[0], []]));
+  const libres = [];
+  const ranger = (id, nom) => {
+    const p = preneurs(id);
+    if (!p.length) { libres.push(nom); return; }
+    for (const q of p) { if (!par.has(q)) par.set(q, []); par.get(q).push(nom); }
+  };
+  for (const [, choses] of MENU) for (const [id, nom] of choses) ranger(id, nom);
+  for (const p of etat.plus) ranger(p.id, p.nom);
+  const L = ['Pierrade, qui amène quoi'];
+  for (const [q, l] of par) if (l.length) L.push('', nomDe(q), ...l.map((n) => '- ' + n));
+  if (libres.length) L.push('', 'Encore à prendre', ...libres.map((n) => '- ' + n));
+  L.push('', location.href.split('#')[0]);
+  return L.join('\n');
+}
+
+async function copier() {
+  if (!etat) { dire('La liste n’est pas encore arrivée.'); return; }
+  const t = texteListe();
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { /* on essaie l'ancienne façon */ }
+  if (!ok) {
+    try {
+      const a = el('textarea');
+      a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(a); a.select();
+      ok = document.execCommand('copy');
+      a.remove();
+    } catch (e) { ok = false; }
+  }
+  if (ok) { dire('Liste copiée.'); return; }
+  $('texte-zone').value = t;
+  ouvrir($('texte'));
+}
+
+/* ---------- l'affichage ---------- */
+function ligne(id, nom, detail) {
+  const li = el('li');
+  const txt = el('div', 'txt');
+  txt.append(el('b', '', nom));
+  if (detail) txt.append(el('span', '', detail));
+  const zone = el('div', 'etat');
+  li.append(txt, zone);
+  const l = { li: li, zone: zone, sig: null };
+  lignes.set(id, l);
+  return l;
+}
+
+function peindreLigne(id) {
+  const l = lignes.get(id);
+  const p = preneurs(id);
+  const occupe = enCours.has(id);
+  const sig = [etat ? 1 : 0, p.join(','), occupe, qui].join('|');
+  if (l.sig === sig) return;
+  l.sig = sig;
+  l.zone.textContent = '';
+  const aMoi = !!qui && p.includes(qui);
+  l.li.className = !etat ? '' : !p.length ? 'libre' : aMoi ? 'moi' : 'pris';
+  if (!etat) { l.zone.append(el('span', 'nom', '…')); return; }
+  if (!p.length || aMoi) {
+    if (aMoi) l.zone.append(el('span', 'nom moi', nomDe(qui)));
+    const b = el('button', aMoi ? 'btn doux' : 'btn', aMoi ? 'Annuler' : 'Je prends');
+    b.type = 'button';
+    b.dataset.id = id;
+    b.dataset.oui = aMoi ? '0' : '1';
+    b.disabled = occupe;
+    l.zone.append(b);
+  } else {
+    l.zone.append(el('span', 'nom', p.map(nomDe).join(', ')));
+  }
+}
+
+function peindre() {
+  /* les choses ajoutées par les uns et les autres */
+  const plus = etat ? etat.plus : [];
+  const sigPlus = plus.map((p) => p.id).join(',');
+  const zonePlus = $('plus');
+  if (zonePlus.dataset.sig !== sigPlus) {
+    zonePlus.dataset.sig = sigPlus;
+    for (const id of Array.from(lignes.keys())) if (id.startsWith('p-')) lignes.delete(id);
+    zonePlus.textContent = '';
+    for (const p of plus) zonePlus.append(ligne(p.id, p.nom, '').li);
+  }
+  for (const id of lignes.keys()) peindreLigne(id);
+
+  /* les compteurs */
+  let total = 0, libres = 0;
+  for (const s of sections) {
+    const n = s.ids.filter((id) => !preneurs(id).length).length;
+    total += s.ids.length; libres += n;
+    s.compte.textContent = !etat ? '' : n ? n + ' à prendre' : 'Tout est pris';
+  }
+  $('reste').textContent = etat ? String(libres) : '…';
+  $('reste-mot').textContent = !etat ? 'choses encore à prendre' : libres === 0 ? 'Tout est pris, bravo.' : libres === 1 ? 'chose encore à prendre' : 'choses encore à prendre';
+  $('barre').style.width = etat ? Math.round(100 * (total - libres) / total) + '%' : '0';
+
+  $('moi-txt').textContent = qui ? 'Tu es ' + nomDe(qui) + '.' : 'Tu es qui\u00a0?';
+  $('moi-btn').textContent = qui ? 'Changer' : 'Choisir mon prénom';
+  $('alerte').hidden = !panne;
+  $('heure').textContent = heure ? 'À jour à ' + heure.getHours() + '\u00a0h\u00a0' + String(heure.getMinutes()).padStart(2, '0') : '';
+}
+
+/* ---------- la mise en place ---------- */
+for (const [titre, choses] of MENU) {
+  const sec = el('section');
+  const h = el('h2', '', titre);
+  const compte = el('small');
+  h.append(compte);
+  const ul = el('ul');
+  for (const [id, nom, detail] of choses) ul.append(ligne(id, nom, detail).li);
+  sec.append(h, ul);
+  $('menu').append(sec);
+  sections.push({ ids: choses.map((c) => c[0]), compte: compte });
+}
+$('essai').hidden = !ESSAI;
+
+document.addEventListener('click', (e) => {
+  dernierGeste = Date.now();
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.id) choisir(b.dataset.id, b.dataset.oui === '1');
+  else if (b.dataset.qui) {
+    qui = b.dataset.qui;
+    garde.ecrire(qui);
+    fermer($('qui'));
+    peindre();
+    const suite = enAttente; enAttente = null;
+    if (suite) suite();
+  }
+  else if (b.id === 'moi-btn') { enAttente = null; ouvrirQui(); }
+  else if (b.id === 'qui-fermer') { enAttente = null; fermer($('qui')); }
+  else if (b.id === 'texte-fermer') fermer($('texte'));
+  else if (b.id === 'copier') copier();
+  else if (b.id === 'reessayer') lire().then(planifier);
+});
+$('qui').addEventListener('cancel', () => { enAttente = null; });
+$('plus-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  dernierGeste = Date.now();
+  const nom = $('plus-nom').value.replace(/\s+/g, ' ').trim();
+  if (!nom) { $('plus-nom').focus(); return; }
+  if (!etat) { dire('La liste n’est pas encore arrivée.'); return; }
+  ajouter(nom);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(minuteur); else lire().then(planifier); });
+addEventListener('hashchange', () => location.reload());
+
+peindre();
+lire().then(planifier);
+}
+</script>
+</body>
+</html>
